@@ -93,6 +93,13 @@
 .rival-row .lane-cards { min-height: 102px; }
 .player-row { padding-top: 18px; }
 .player-row .lane-cards { min-height: 132px; gap: 10px; }
+.combo-meter { margin-left: auto; display: flex; flex-direction: column; gap: 6px; align-items: stretch; min-width: 150px; }
+.meter { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 10px; background: rgba(0, 0, 0, .45); border: 1.5px solid rgba(255, 255, 255, .15); font: 700 13px var(--body); letter-spacing: .08em; color: var(--ink-dim); }
+.meter b { margin-left: auto; font: 800 24px/1 var(--body); color: #fff; letter-spacing: 0; }
+.meter.chain.hot { border-color: var(--suit); box-shadow: 0 0 14px color-mix(in srgb, var(--suit) 60%, transparent); color: var(--suit); }
+.meter.run.hot { border-color: #7fd8ff; box-shadow: 0 0 14px rgba(127, 216, 255, .5); color: #7fd8ff; }
+.meter.next { font: 600 13px var(--body); letter-spacing: 0; color: var(--ink); }
+.meter.next b { margin: 0; font-size: 16px; color: var(--gold); }
 .lane-empty { font: italic 15px var(--display); color: rgba(246, 234, 210, .5); }
 
 .preview { display: flex; flex-direction: column; gap: 8px; border-color: var(--suit, rgba(255, 220, 150, .22)); }

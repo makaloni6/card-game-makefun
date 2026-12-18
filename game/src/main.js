@@ -162,6 +162,12 @@ function playSelected() {
   if (match.phase === 'over') finishDuel();
 }
 
+/** Where the rival's face-down hand sits, so a card it plays can slide out of it. */
+function rivalFanRect() {
+  const fan = screens.table.querySelector('.rival-fan .card:last-child');
+  return fan ? stageRect(fan) : null;
+}
+
 /** End the player's turn and play out the rival's planned cards one by one. */
 async function endTurn() {
   const match = app.match;
@@ -175,13 +181,17 @@ async function endTurn() {
   if (match.enemy.life < enemyLifeBefore) floatNumber(screens.table.querySelector('[data-anchor="enemy-life"]'), `−${enemyLifeBefore - match.enemy.life} burn`, EFFECT_COLORS.burn);
   if (match.phase === 'over') return finishDuel();
   await wait(pace(650));
+  let fanRect = rivalFanRect();
   let outcome = rivalPlayNext(match);
   while (outcome) {
     render();
+    slideFrom(screens.table.querySelector(`.rival-row [data-uid="${outcome.card.uid}"]`), fanRect, 460);
+    playSound('play');
     showOutcomeEffects(outcome);
     announce(match.log.at(-1)?.text ?? '');
     if (match.phase === 'over') return finishDuel();
     await wait(pace(850));
+    fanRect = rivalFanRect();
     outcome = rivalPlayNext(match);
   }
   const handBefore = new Set(match.player.hand.map((entry) => entry.uid));

@@ -7,7 +7,7 @@ import { autopilotDuel, autopilotTurn, chooseAutopilotPlay } from '../ai/autopil
 import { comboBonus, forecastCard } from '../rules/combat.js';
 import { STARTER_DECK } from '../cards/catalog.js';
 
-export const SCENE_SEEDS = { table: 23, tablePlays: 2, victory: 3, defeat: 2 };
+export const SCENE_SEEDS = { table: 23, tablePlays: 2, victory: 29, defeat: 26 };
 
 /** The deck the player holds after beating Marro and taking a reward. */
 export const SECOND_RIVAL_DECK = [...STARTER_DECK, 'furnace-heart'];
@@ -64,9 +64,16 @@ export function buildVictoryScene(seed = SCENE_SEEDS.victory) {
   return { match };
 }
 
-/** A lost duel against Vesk (the careless pilot plays it through). */
-export function buildDefeatScene(seed = SCENE_SEEDS.defeat) {
+/** A close duel against Vesk that the sharp pilot still loses (her lens and burn catch it out). */
+export function buildDefeatScene(seed = SCENE_SEEDS.defeat, style = 'sharp') {
   const match = createMatch({ opponentIndex: 2, deckIds: SECOND_RIVAL_DECK, seed });
-  autopilotDuel(match, 'careless');
+  autopilotDuel(match, style);
   return { match };
+}
+
+/** How well an ending shows a real fight: a few turns long, close at the end, combos used. */
+export function rateEnding(match, wanted) {
+  if (match.result?.winner !== wanted) return -1;
+  const margin = wanted === 'player' ? match.player.life : match.enemy.life;
+  return Math.min(match.turn, 6) * 2 + match.stats.bestChain * 2 + match.stats.bestRun * 2 - margin * 0.5;
 }

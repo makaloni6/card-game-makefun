@@ -69,8 +69,9 @@ export function renderResult(root, { match, rewards = [], chosenReward = null, i
         <div class="breakdown">${breakdown}</div>
       </div>
       <div class="last-hand">
-        <div class="last-hand-group"><span class="last-hand-label">Your hand at the end</span><div class="last-hand-cards">${match.player.hand.map((entry) => cardFace(entry, { size: 'lane' })).join('') || '<span class="dim">empty</span>'}</div></div>
-        <div class="last-hand-group"><span class="last-hand-label">${opponent.name}'s hand</span><div class="last-hand-cards">${match.enemy.hand.map(() => cardBack({ size: 'back' })).join('')}</div></div>
+        <div class="last-hand-group"><span class="last-hand-label">Your last turn</span><div class="last-hand-cards">${match.plays.player.map((entry) => cardFace(entry, { size: 'lane' })).join('') || '<span class="dim">no cards played</span>'}</div></div>
+        <span class="versus">vs</span>
+        <div class="last-hand-group"><span class="last-hand-label">${opponent.name}'s finishing turn</span><div class="last-hand-cards">${match.lastRivalPlays.map((entry) => cardFace(entry, { size: 'lane' })).join('') || '<span class="dim">burn alone</span>'}${match.enemy.hand.map(() => cardBack({ size: 'back' })).join('')}</div></div>
       </div>
       <div class="tip">${effectIcon('lens', 20, '#9fd0ff')} ${rematchTip(match)}</div>
       <div class="result-actions">

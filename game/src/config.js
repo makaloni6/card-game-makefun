@@ -9,7 +9,7 @@ export const HAND_SIZE = 5;
 export const HAND_LIMIT = 7;
 
 /** Life of the player at Standard difficulty. */
-export const PLAYER_LIFE = 40;
+export const PLAYER_LIFE = 44;
 
 /** Lanterns lit on turn 1, and the most that can ever be lit. One more lights each turn. */
 export const ENERGY_START = 3;
@@ -25,9 +25,9 @@ export const BURN_DECAY = 0.5;
 
 /** Difficulty: player life, opponent life bonus, opponent lantern bonus, and how loosely the opponent plans. */
 export const DIFFICULTIES = {
-  casual: { label: 'Casual', playerLife: 48, enemyLifeBonus: -6, enemyEnergyBonus: 0, jitter: 3.0 },
+  casual: { label: 'Casual', playerLife: 52, enemyLifeBonus: -6, enemyEnergyBonus: 0, jitter: 3.0 },
   standard: { label: 'Standard', playerLife: PLAYER_LIFE, enemyLifeBonus: 0, enemyEnergyBonus: 0, jitter: 0.8 },
-  expert: { label: 'Expert', playerLife: 36, enemyLifeBonus: 6, enemyEnergyBonus: 1, jitter: 0 },
+  expert: { label: 'Expert', playerLife: 40, enemyLifeBonus: 6, enemyEnergyBonus: 1, jitter: 0 },
 };
 export const DIFFICULTY_ORDER = ['casual', 'standard', 'expert'];
 

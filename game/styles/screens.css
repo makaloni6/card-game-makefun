@@ -100,7 +100,8 @@
 .last-hand-group { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .last-hand-label { font: 700 13px var(--body); letter-spacing: .08em; text-transform: uppercase; color: #9fb8d8; }
 .last-hand-cards { display: flex; gap: 6px; filter: saturate(.7); }
-.last-hand-cards .card.back { margin: 0 -10px; }
+.last-hand-cards .card.back { margin: 0 -10px 0 4px; align-self: center; }
+.versus { align-self: center; font: italic 700 28px var(--display); color: #6d86a8; margin-top: 20px; }
 .confetti { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: confetti-fall linear infinite; }
 @keyframes confetti-fall { from { transform: translateY(-40px) rotate(0); } to { transform: translateY(860px) rotate(var(--spin)); } }
 .sky-lantern { position: absolute; bottom: -60px; width: 22px; height: 30px; border-radius: 6px 6px 10px 10px; background: radial-gradient(circle at 50% 65%, #fff2b8, #ff9f2e 60%, #b35400); box-shadow: 0 0 22px 8px rgba(255, 160, 50, .45); animation: lantern-rise linear infinite; }

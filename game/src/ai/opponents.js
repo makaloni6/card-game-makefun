@@ -8,7 +8,7 @@ export const OPPONENTS = [
     title: 'the Brine Pilot',
     temper: 'Reckless',
     tagline: 'Swings first, chains fire, rarely guards.',
-    life: 34,
+    life: 40,
     color: '#ff7a45',
     weights: { damage: 1.3, block: 0.35, heal: 0.4, burn: 0.9, weaken: 0.4, thorns: 0.5, lens: 0.6 },
     deck: [
@@ -23,7 +23,7 @@ export const OPPONENTS = [
     title: 'the Lockkeeper',
     temper: 'Patient',
     tagline: 'Walls up, drags your hits down, mends.',
-    life: 40,
+    life: 42,
     color: '#4fb0ff',
     weights: { damage: 0.9, block: 1.0, heal: 0.9, burn: 0.6, weaken: 1.0, thorns: 0.7, lens: 0.5 },
     deck: [
@@ -38,7 +38,7 @@ export const OPPONENTS = [
     title: 'the Ash Abbess',
     temper: 'Scorching',
     tagline: 'Sets you burning, then lenses one huge blow.',
-    life: 46,
+    life: 48,
     color: '#ffc23a',
     weights: { damage: 1.1, block: 0.6, heal: 0.7, burn: 1.4, weaken: 0.6, thorns: 0.6, lens: 1.0 },
     deck: [

@@ -7,6 +7,7 @@ import { effectIcon, EFFECT_COLORS } from '../cards/effect-icons.js';
 import { SUITS, suitGlyph } from '../cards/suits.js';
 import { comboBonus, forecastCard } from '../rules/combat.js';
 import { whyUnplayable } from '../rules/match.js';
+import { CHAIN_STEP, RUN_BONUS } from '../config.js';
 
 /** A life bar with its number; `preview` marks the slice a selected card would take. */
 function lifeBar(fighter, anchor, preview = null) {
@@ -89,13 +90,28 @@ function playLane(match) {
     if (combo.runBonus) tags.push(`RUN +${combo.runBonus}`);
     return cardFace(entry, { size: 'lane', badge: tags.join(' · '), classes: index === plays.length - 1 ? 'snap lane-card' : 'lane-card' });
   }).join('');
+  const meter = comboMeter(plays);
   const rivalCards = (match.phase === 'rival' ? match.plays.enemy : match.lastRivalPlays)
     .map((entry) => cardFace(entry, { size: 'mini', classes: 'flip-in' })).join('');
   const turnLabel = match.phase === 'rival' ? `${match.opponent.name}'s move` : match.phase === 'over' ? 'Duel over' : 'Your move';
   return `<div class="lane">
     <div class="turn-chip">Turn ${match.turn} · <b>${turnLabel}</b></div>
     <div class="lane-row rival-row"><span class="lane-label">${match.opponent.name} ${match.phase === 'rival' ? 'plays' : 'last played'}</span><div class="lane-cards">${rivalCards || '<span class="lane-empty">—</span>'}</div></div>
-    <div class="lane-row player-row"><span class="lane-label">Your plays this turn</span><div class="lane-cards">${playerCards || '<span class="lane-empty">Play cards here — same suit chains, climbing values run</span>'}</div></div>
+    <div class="lane-row player-row"><span class="lane-label">Your plays this turn</span><div class="lane-cards">${playerCards || '<span class="lane-empty">Play cards here — same suit chains, climbing values run</span>'}</div>${meter}</div>
+  </div>`;
+}
+
+/** The live combo meter beside this turn's plays: the chain and run so far, and what extends them. */
+function comboMeter(plays) {
+  if (plays.length === 0) return '';
+  const last = plays.at(-1);
+  const combo = comboBonus(plays.slice(0, -1), last);
+  const runValues = [];
+  for (let index = plays.length - combo.runLength; index < plays.length; index += 1) runValues.push(plays[index].value);
+  return `<div class="combo-meter">
+    <div class="meter chain ${combo.chainLength > 1 ? 'hot' : ''}" style="--suit:${SUITS[last.suit].color}">${suitGlyph(last.suit, 26)}<span>CHAIN</span><b>×${combo.chainLength}</b></div>
+    <div class="meter run ${combo.runLength > 1 ? 'hot' : ''}"><span>RUN</span><b>${runValues.join('→')}</b></div>
+    <div class="meter next">next: ${suitGlyph(last.suit, 18)} +${combo.chainLength * CHAIN_STEP} or a <b>${last.value + 1}</b> +${RUN_BONUS}</div>
   </div>`;
 }
 
