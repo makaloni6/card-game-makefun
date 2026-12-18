@@ -1,61 +1,37 @@
-// Every tuning number and colour in one place. The playfield is a fixed 1280x720 logical area;
-// the renderer scales it to the window, so no rule below depends on the screen size.
+// Every tuning number of Lantern Ledger in one place: the stage size, the hand, the lantern
+// (energy) curve, the combo bonuses and the three difficulty settings.
 
-export const FIELD = { width: 1280, height: 720, groundY: 664 };
+/** The fixed design stage; the page scales it to fit the window. */
+export const STAGE = { width: 1280, height: 800 };
 
-/** The simulation's fixed step, in seconds: 60 updates a second whatever the display's rate. */
-export const STEP = 1 / 60;
+/** Cards drawn up to at the start of each turn, and the most a hand may ever hold. */
+export const HAND_SIZE = 5;
+export const HAND_LIMIT = 7;
 
-export const PLAYER = {
-  width: 72,
-  height: 24,
-  speed: 560,
-  invulnerable: 1.5,
+/** Life of the player at Standard difficulty. */
+export const PLAYER_LIFE = 40;
+
+/** Lanterns lit on turn 1, and the most that can ever be lit. One more lights each turn. */
+export const ENERGY_START = 3;
+export const ENERGY_CAP = 6;
+
+/** Chain: each card after the first of the same suit in a row adds this much more (+1, +2, +3…). */
+export const CHAIN_STEP = 1;
+/** Run: a card worth exactly one more than the card before it adds this much. */
+export const RUN_BONUS = 2;
+
+/** Burn deals its stacks at the start of its bearer's turn, then this share of it remains. */
+export const BURN_DECAY = 0.5;
+
+/** Difficulty: player life, opponent life bonus, opponent lantern bonus, and how loosely the opponent plans. */
+export const DIFFICULTIES = {
+  casual: { label: 'Casual', playerLife: 48, enemyLifeBonus: -6, enemyEnergyBonus: 0, jitter: 3.0 },
+  standard: { label: 'Standard', playerLife: PLAYER_LIFE, enemyLifeBonus: 0, enemyEnergyBonus: 0, jitter: 0.8 },
+  expert: { label: 'Expert', playerLife: 36, enemyLifeBonus: 6, enemyEnergyBonus: 1, jitter: 0 },
 };
+export const DIFFICULTY_ORDER = ['casual', 'standard', 'expert'];
 
-export const LIVES = 3;
-
-export const BLOCK = {
-  minWidth: 40,
-  maxWidth: 110,
-  height: 36,
-  speed: 240,
-  speedPerLevel: 30,
-  speedJitter: 90,
-  interval: 0.55,
-  intervalScale: 0.88,
-  minInterval: 0.14,
-  dodgePoints: 1,
-};
-
-export const COIN = {
-  size: 24,
-  speed: 190,
-  speedPerLevel: 14,
-  interval: 1.4,
-  intervalJitter: 0.8,
-  points: 10,
-};
-
-/** Seconds of play per level, and the last level: speeds and spawn rates stop growing there. */
-export const LEVEL = { seconds: 12, max: 12 };
-
-/** How many falling things can exist at once; the pool is allocated once, at boot. */
-export const POOL_SIZE = 64;
-
-export const PALETTE = {
-  backdrop: '#11141b',
-  sky: '#1b1f2a',
-  ground: '#2a3040',
-  player: '#4fc3f7',
-  block: '#e5534b',
-  coin: '#f2c94c',
-  panel: '#252b38',
-  text: '#eef1f5',
-  muted: '#8b93a3',
-};
-
-export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-
-/** Where the best score is kept between visits (this browser only). */
-export const BEST_KEY = 'block-dodger.best';
+/** Lanterns lit for a given turn number (1-based). */
+export function lanternsForTurn(turn, bonus = 0) {
+  return Math.min(ENERGY_START + turn - 1, ENERGY_CAP) + bonus;
+}

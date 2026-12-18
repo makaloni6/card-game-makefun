@@ -1,0 +1,98 @@
+/* Card faces and backs. Every measure inside a card is in em, so one font-size per size class
+   scales the whole card: hand 138×196, lane 92×130, mini 70×100, reward 170×242. */
+.card {
+  position: relative; flex: none; width: 8.625em; height: 12.25em; border-radius: .8em;
+  font-family: var(--body); user-select: none;
+}
+.size-hand { font-size: 16px; }
+.size-lane { font-size: 10.7px; }
+.size-mini { font-size: 8.1px; }
+.size-reward { font-size: 19.7px; }
+.size-back { font-size: 7.4px; }
+
+.card.face {
+  color: #1c1408;
+  background:
+    radial-gradient(circle at 50% 44%, var(--suit-light) 0 22%, transparent 60%),
+    linear-gradient(160deg, #fbf3df, #ead9b4 70%, #d9c391);
+  border: .3em solid var(--suit);
+  box-shadow: inset 0 0 0 .14em rgba(255, 255, 255, .7), 0 .35em .9em rgba(0, 0, 0, .55);
+  transition: transform .18s cubic-bezier(.2, .8, .3, 1.3), box-shadow .18s, filter .2s, opacity .2s;
+}
+/* A suit's own texture behind its art, so suits differ in pattern too. */
+.suit-ember .card-art { background: repeating-linear-gradient(45deg, rgba(255, 106, 61, .14) 0 .25em, transparent .25em .9em); }
+.suit-tide .card-art { background: repeating-radial-gradient(circle at 50% 120%, rgba(58, 160, 255, .16) 0 .3em, transparent .3em .9em); }
+.suit-thorn .card-art { background: repeating-linear-gradient(60deg, rgba(79, 209, 106, .14) 0 .2em, transparent .2em .8em), repeating-linear-gradient(-60deg, rgba(79, 209, 106, .14) 0 .2em, transparent .2em .8em); }
+.suit-star .card-art { background: radial-gradient(rgba(255, 201, 58, .3) .18em, transparent .2em) 0 0 / 1em 1em; }
+
+.card-corner {
+  position: absolute; left: .35em; top: .2em; display: flex; flex-direction: column; align-items: center; line-height: 1;
+  z-index: 2;
+}
+.card-value {
+  font: 800 2.35em/1 var(--display); color: var(--suit-deep);
+  text-shadow: 0 .04em 0 #fff, 0 0 .2em rgba(255, 255, 255, .8);
+}
+.card-cost {
+  position: absolute; right: .3em; top: .3em; z-index: 2; display: flex; align-items: center; gap: .1em;
+  padding: .18em .42em .18em .3em; border-radius: 1em; font-size: 1.05em;
+  background: radial-gradient(circle at 40% 30%, #3b2a10, #120b03); border: .1em solid #ffcf5a;
+  box-shadow: 0 0 .5em rgba(255, 207, 90, .55);
+}
+.card-cost b { font: 800 1.15em/1 var(--body); color: #ffe7a3; }
+.card-art {
+  position: absolute; left: .55em; right: .55em; top: 2.9em; height: 5.2em; border-radius: .5em;
+  display: grid; place-items: center; border: .08em solid rgba(0, 0, 0, .12);
+}
+.art-glyph { filter: drop-shadow(0 .15em .2em rgba(0, 0, 0, .35)); }
+.card-kind {
+  position: absolute; right: .25em; bottom: .25em; display: grid; place-items: center;
+  width: 1.9em; height: 1.9em; border-radius: 50%; color: #fff; background: var(--suit-deep);
+  border: .1em solid #fff8e0;
+}
+.card-name {
+  position: absolute; left: .3em; right: .3em; top: 9.62em; text-align: center;
+  font: 700 .86em/1.1 var(--display); color: #3a2a12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card-rules {
+  position: absolute; left: .45em; right: .45em; bottom: .45em; padding: .2em 0; text-align: center;
+  border-radius: .35em; font: 800 1em/1.15 var(--body); color: #fff; background: var(--suit-deep);
+}
+.card-key {
+  position: absolute; left: 50%; bottom: -1.9em; transform: translateX(-50%);
+  font: 700 .8em var(--body); color: #1d1406; background: #e9dcc0; border-radius: .3em; padding: .05em .45em;
+  box-shadow: 0 .12em 0 #8d7a55;
+}
+.card-badge {
+  position: absolute; left: 50%; top: -1.5em; transform: translateX(-50%); z-index: 3; white-space: nowrap;
+  font: 800 1.05em var(--body); color: #1a1204; background: var(--gold); border-radius: .5em; padding: .1em .5em;
+  box-shadow: 0 0 .6em rgba(255, 207, 90, .8);
+}
+
+/* States in the hand. */
+.card.selectable { cursor: pointer; }
+.card.selectable:hover { transform: translateY(-10px); }
+.card.selected { transform: translateY(-30px) scale(1.04); box-shadow: 0 0 0 .2em #fff6c8, 0 0 1.6em .3em var(--suit), 0 1em 1.6em rgba(0, 0, 0, .6); }
+.card.dim { filter: saturate(.35) brightness(.62); }
+.card.unchosen { filter: saturate(.75) brightness(.82); transform: scale(.94); }
+.card.dealt { animation: deal .45s cubic-bezier(.2, .9, .3, 1.15) both; animation-delay: var(--delay, 0s); }
+@keyframes deal {
+  from { transform: translate(var(--from-x, 380px), var(--from-y, 40px)) rotate(18deg) scale(.6); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+.card.snap { animation: snap .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes snap { from { transform: scale(1.25); } to { transform: none; } }
+.card.flip-in { animation: flip-in .5s ease-out both; animation-delay: var(--delay, 0s); }
+@keyframes flip-in { from { transform: rotateY(90deg) scale(.9); } to { transform: none; } }
+
+/* Card backs: midnight blue with a gold lantern ring. */
+.card.back {
+  border: .5em solid #2b3a63; border-radius: .9em;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 207, 90, .25) 0 18%, transparent 40%),
+    repeating-linear-gradient(45deg, #17224a 0 .8em, #1c2a58 .8em 1.6em);
+  box-shadow: inset 0 0 0 .25em #c9a24a, 0 .4em .8em rgba(0, 0, 0, .6);
+  display: grid; place-items: center;
+}
+.back-ring { font-size: 4em; width: 1.4em; height: 1.4em; border-radius: 50%; display: grid; place-items: center; border: .08em solid #c9a24a; background: #0d1430; }

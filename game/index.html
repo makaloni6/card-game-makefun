@@ -3,17 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Block Dodger</title>
-<style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #11141b; }
-  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  /* Read aloud, never shown: the status line screen readers announce. */
-  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-</style>
+<title>Lantern Ledger — a harbor-night card duel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffcf5a' d='M9 2h6v2H9Zm-2 3h10l1 13H6Zm1 14h8v3H8Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./styles/base.css">
+<link rel="stylesheet" href="./styles/cards.css">
+<link rel="stylesheet" href="./styles/table.css">
+<link rel="stylesheet" href="./styles/screens.css">
 </head>
 <body>
-<canvas id="game" aria-label="Block Dodger: move the paddle left and right to dodge falling blocks and catch coins"></canvas>
-<p id="status" role="status" aria-live="polite"></p>
+<div id="viewport">
+  <main id="stage" aria-label="Lantern Ledger">
+    <section id="screen-title" class="screen" hidden></section>
+    <section id="screen-table" class="screen" hidden></section>
+    <section id="screen-result" class="screen" hidden></section>
+    <section id="overlay-help" class="overlay" hidden></section>
+    <div id="fx-layer" aria-hidden="true"></div>
+  </main>
+</div>
+<p id="announcer" class="sr-only" role="status" aria-live="polite"></p>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>
