@@ -8,7 +8,7 @@ import { createMatch, endPlayerTurn, finishRivalTurn, playCard, rivalPlayNext } 
 import { pickRewards } from './rules/rewards.js';
 import { freshSeed } from './random.js';
 import { renderTitle } from './ui/title-view.js';
-import { renderTable } from './ui/table-view.js';
+import { refreshSelection, renderTable } from './ui/table-view.js';
 import { renderResult } from './ui/result-view.js';
 import { renderHelp } from './ui/help-view.js';
 import { bindInput } from './ui/input.js';
@@ -61,7 +61,7 @@ function render() {
   if (app.screen === 'title') renderTitle(screens.title, { progress: app.progress, difficultyKey: app.progress.difficulty });
   if (app.screen === 'table' && app.match) renderTable(screens.table, app.match, app.ui);
   if (app.screen === 'result' && app.match) {
-    renderResult(screens.result, { match: app.match, rewards: app.rewards, chosenReward: app.chosenReward, isFinal: isFinalWin() });
+    renderResult(screens.result, { match: app.match, rewards: app.rewards, chosenReward: app.chosenReward, isFinal: isFinalWin(), deckIds: app.run?.deckIds ?? [] });
   }
   helpOverlay.hidden = !app.helpOpen;
   if (app.helpOpen) renderHelp(helpOverlay);
@@ -263,6 +263,12 @@ function advanceLadder(rewardId) {
   startDuel();
 }
 
+/** Show a changed selection: in place when the table is up (so the card glides), else a full draw. */
+function showSelection() {
+  if (app.screen === 'table' && !app.helpOpen && refreshSelection(screens.table, app.match, app.ui)) return undefined;
+  return render();
+}
+
 /** Every action from mouse or keyboard. */
 function onAction(action, detail) {
   unlockAudio();
@@ -292,7 +298,7 @@ function onAction(action, detail) {
       if (app.ui.selectedUid === chosen.uid) return playSelected();
       app.ui.selectedUid = chosen.uid;
       playSound('select');
-      return render();
+      return showSelection();
     }
     case 'prev':
     case 'next-card': {
@@ -303,9 +309,9 @@ function onAction(action, detail) {
       const next = current < 0 ? (step > 0 ? 0 : hand.length - 1) : (current + step + hand.length) % hand.length;
       app.ui.selectedUid = hand[next].uid;
       playSound('select');
-      return render();
+      return showSelection();
     }
-    case 'clear': app.ui.selectedUid = null; return render();
+    case 'clear': app.ui.selectedUid = null; return showSelection();
     case 'play': return playSelected();
     case 'end-turn': return endTurn();
     case 'reward':

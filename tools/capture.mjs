@@ -3,6 +3,7 @@
 //
 //   node tools/capture.mjs shots [outDir]   – the 4 screenshots from the ?shot= scenes
 //   node tools/capture.mjs play  [outDir]   – play a ladder: lose once, win, take a reward, meet the next rival
+//   node tools/capture.mjs ladder [outDir]  – on Casual, beat all three rivals and reach the champion screen
 //
 // It starts serve.ts on a free port, launches headless Chrome with sound muted, records console
 // errors and every request that is not to that local server, and exits 1 if there were any.
@@ -240,11 +241,47 @@ async function runPlay(session, log) {
   log(`saved progress: ${saved}`);
 }
 
+/** Climb the whole ladder on Casual: beat all three rivals (rematching after a loss) and reach the champion screen. */
+async function runLadder(session, log) {
+  mkdirSync(outDir, { recursive: true });
+  await navigate(session, '');
+  await evaluate(session, 'localStorage.clear(), true');
+  await navigate(session, '');
+  await click(session, '[data-key="casual"]');
+  await press(session, 'Enter');
+  for (let rival = 0; rival < 3; rival += 1) {
+    let current = await waitFor(session, (s) => s.screen === 'table' && s.opponentIndex === rival, `rival ${rival + 1}`);
+    log(`rival ${rival + 1}: ${current.rival}`);
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      current = await playDuel(session, 'sharp', log, `ladder-${rival}-${attempt}`);
+      log(`  duel ${attempt + 1}: winner ${current.winner}, turn ${current.turn}, life ${current.life} vs ${current.rivalLife}`);
+      await sleep(1500);
+      if (current.winner === 'player') break;
+      await press(session, 'Enter');
+      await waitFor(session, (s) => s.screen === 'table' && s.turn === 1, 'rematch');
+    }
+    if (current.winner !== 'player') throw new Error(`could not beat rival ${rival + 1}`);
+    await screenshot(session, join(outDir, `ladder-${rival}-won.jpg`));
+    if (rival < 2) {
+      await press(session, '1');
+      await press(session, 'Enter');
+    }
+  }
+  const champion = await evaluate(session, 'document.querySelector(".result-word")?.textContent');
+  log(`final screen says: ${champion}`);
+  await press(session, 'Enter');
+  await waitFor(session, (s) => s.screen === 'title', 'title after the ladder');
+  await sleep(800);
+  await screenshot(session, join(outDir, 'ladder-title-after.jpg'));
+  log(`saved progress: ${await evaluate(session, 'localStorage.getItem("lantern-ledger/v1")')}`);
+}
+
 const session = await launch();
 const lines = [];
 const log = (line) => { lines.push(line); console.log(line); };
 try {
   if (mode === 'play') await runPlay(session, log);
+  else if (mode === 'ladder') await runLadder(session, log);
   else await runShots(session);
 } finally {
   const foreign = session.requests.filter((url) => !url.startsWith(`http://127.0.0.1:${PORT}/`) && !url.startsWith('data:'));

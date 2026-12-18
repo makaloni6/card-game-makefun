@@ -3,6 +3,7 @@
 // for the rematch and the retry button.
 import { OPPONENTS, crestSvg } from '../ai/opponents.js';
 import { cardBack, cardFace } from './card-view.js';
+import { cardById } from '../cards/catalog.js';
 import { effectIcon } from '../cards/effect-icons.js';
 
 /** One labelled number in the result breakdown. */
@@ -19,8 +20,17 @@ function rematchTip(match) {
   return 'Vesk lenses one huge blow: when her intent spikes, stack Tide block that turn.';
 }
 
+/** The deck that won the ladder, as a row of small cards sorted by suit and value. */
+function finalDeck(deckIds) {
+  const order = { ember: 0, tide: 1, thorn: 2, star: 3 };
+  return deckIds.map((id, index) => ({ ...cardById(id), uid: `deck-${index}` }))
+    .sort((a, b) => order[a.suit] - order[b.suit] || a.value - b.value)
+    .map((entry, index) => cardFace(entry, { size: 'mini', classes: 'flip-in', style: `--delay:${(index * 0.04).toFixed(2)}s` }))
+    .join('');
+}
+
 /** Draw the victory or defeat screen into `root`. */
-export function renderResult(root, { match, rewards = [], chosenReward = null, isFinal = false }) {
+export function renderResult(root, { match, rewards = [], chosenReward = null, isFinal = false, deckIds = [] }) {
   const won = match.result.winner === 'player';
   const opponent = match.opponent;
   const stats = match.stats;
@@ -50,7 +60,7 @@ export function renderResult(root, { match, rewards = [], chosenReward = null, i
         <div class="result-cause">Won on turn ${match.result.turn} with <b>${match.result.cause}</b></div>
       </div>
       <div class="breakdown">${breakdown}</div>
-      ${isFinal ? '<div class="final-note">All three rivals beaten. The harbor is yours tonight.</div>' : `<div class="reward-head">Choose a card for your deck <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span></div><div class="rewards">${rewardCards}</div>`}
+      ${isFinal ? `<div class="final-note">All three rivals beaten. The harbor is yours tonight.</div><div class="reward-head">Your winning deck</div><div class="final-deck">${finalDeck(deckIds)}</div>` :`<div class="reward-head">Choose a card for your deck <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span></div><div class="rewards">${rewardCards}</div>`}
       <div class="result-actions">
         <button class="btn" data-action="next" ${!isFinal && chosenReward === null ? 'disabled' : ''}>${nextLabel} <span class="kbd">Enter</span></button>
         ${isFinal ? '' : '<button class="btn ghost small" data-action="skip-reward">Skip card</button>'}

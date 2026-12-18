@@ -183,14 +183,39 @@ function handRow(match, ui) {
   }).join('');
 }
 
-/** Draw the whole table for the match into `root`. */
-export function renderTable(root, match, ui) {
+/** The selected hand card, and the rival life it would leave (null when it would not hurt). */
+function selectionPreview(match, ui) {
   const selected = match.player.hand.find((entry) => entry.uid === ui.selectedUid) ?? null;
   let preview = null;
   if (selected && match.phase === 'player') {
     const forecast = forecastCard(match, 'player', selected);
     if (forecast.after.enemy < match.enemy.life) preview = forecast.after.enemy;
   }
+  return { selected, preview };
+}
+
+/**
+ * Change only what a new selection changes (the raised card, the preview panel, the slice of the
+ * rival's life bar), so the card glides up with its CSS transition instead of being redrawn.
+ * Returns false when the table is not drawn yet and a full render is needed.
+ */
+export function refreshSelection(root, match, ui) {
+  const panel = root.querySelector('.preview');
+  const bar = root.querySelector('[data-anchor="enemy-life"]');
+  if (!panel || !bar) return false;
+  const { selected, preview } = selectionPreview(match, ui);
+  for (const element of root.querySelectorAll('.hand .card')) {
+    element.classList.toggle('selected', element.dataset.uid === ui.selectedUid);
+    element.classList.remove('dealt');
+  }
+  panel.outerHTML = previewPanel(match, match.phase === 'player' ? selected : null);
+  bar.outerHTML = lifeBar(match.enemy, 'enemy-life', preview);
+  return true;
+}
+
+/** Draw the whole table for the match into `root`. */
+export function renderTable(root, match, ui) {
+  const { selected, preview } = selectionPreview(match, ui);
   const opponent = match.opponent;
   root.innerHTML = `<div class="table phase-${match.phase}">
     <header class="rival-bar">
